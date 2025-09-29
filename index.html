@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>קלפי לימוד חת"ך - אפקט היפוך</title>
+    <style>
+        /* CSS Styles for the Flipping Cards */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #343a40;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #c0392b;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        /* Container for the cards grid */
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* General card settings */
+        .flip-card {
+            background-color: transparent;
+            width: 300px; /* רוחב קלף */
+            height: 400px; /* גובה קלף */
+            perspective: 1000px; /* מפעיל אפקט תלת ממד */
+            cursor: pointer;
+        }
+
+        /* Inner card container - enables the 3D flip */
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s; /* מהירות ההיפוך */
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+        }
+
+        /* Do the flip effect on click */
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Front and Back common styles */
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* הסתרת הצד האחורי בהיפוך */
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 20px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Front specific style */
+        .flip-card-front {
+            background-color: #e74c3c; /* צבע אדום לזיהוי מהיר */
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            line-height: 1.5;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Back specific style */
+        .flip-card-back {
+            background-color: #f8f9fa;
+            color: #343a40;
+            transform: rotateY(180deg); /* הצד האחורי מוסתר עד ההיפוך */
+            text-align: right;
+            justify-content: flex-start;
+            padding: 15px;
+            overflow-y: auto; /* מאפשר גלילה במידה והתוכן ארוך */
+            border: 1px solid #ddd;
+        }
+
+        .back-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #bdc3c7;
+            width: 100%;
+            text-align: center;
+            padding-bottom: 5px;
+        }
+
+        .detail-header {
+            font-weight: bold;
+            color: #2980b9;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            width: 100%;
+            font-size: 1.1em;
+        }
+
+        .treatment-header {
+            color: #27ae60;
+        }
+
+        .detail-list {
+            list-style-type: none;
+            padding-right: 0;
+            margin: 0;
+            line-height: 1.4;
+            font-size: 0.95em;
+            width: 100%;
+        }
+
+        .detail-list li {
+            position: relative;
+            padding-right: 15px;
+            margin-bottom: 3px;
+        }
+
+        .detail-list li:before {
+            content: "•";
+            position: absolute;
+            right: 0;
+            color: #2980b9;
+            font-weight: bold;
+        }
+        
+        /* Specific list marker for Treatment */
+        .treatment-list li:before {
+            content: "✅";
+            color: #27ae60;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🚨 קלפי לימוד חת"ך - הקלפים המתהפכים 📘</h1>
+    <div class="cards-container" id="cards-container">
+        </div>
+
+    <script>
+        // Data structure for all 16 study cards (identical to the previous detailed response)
+        const studyPlan = [
+            { 
+                topic: "החייאת מכשירים",
+                symptoms: ["אין תסמינים (זו סכמה לפצוע ללא דופק/נשימה)"],
+                distinguishing: ["בדיקת דופק ואין נשימה"],
+                treatment: ["הזמנת אט'ן", "C: עיסויים 30 (100-120 לדקה)", "דפיברילטור: חיבור מדבקות והפעלת המכשיר", "A: סילוק הפרשות, פתיחת נתיב אוויר ('מצח סנטר'), החדרה מנתב אוויר (AW)", "B: 2 הנשמות עם אמבו (C+E) וחמצן על 10 LPM"]
+            },
+            { 
+                topic: "פרפור חדרים (VF) ודום לב",
+                symptoms: ["חוסר הכרה", "ללא דופק", "ללא נשימה"],
+                distinguishing: ["-"],
+                treatment: ["החייאת מכשירים מיידית!", "עיסויים 30:2", "דפיברילטור (שוק חשמלי המאפס את הפעילות החשמלית)", "AW והנשמות עם אמבו וחמצן (10 LPM)"]
+            },
+            { 
+                topic: "חנק (Choking)",
+                symptoms: ["מלא: לא מצליח לנשום/לדבר, מחזיק צוואר", "חלקי: משתעל, קשיי נשימה"],
+                distinguishing: ["מלא: אין קול", "חלקי: יכול להשמיע קול, משתעל"],
+                treatment: ["מלא (בהכרה): 5 לחיצות ברום הבטן עד יציאת הגוף הזר/איבוד הכרה", "חלקי: עידוד השתעלות", "הריון: עיסויים בחזה", "איבוד הכרה: סכמת החייאה"]
+            },
+            { 
+                topic: "שבץ מוחי (Stroke)",
+                symptoms: ["נוירולוגיים פתאומיים: פציאליס", "חולשה/שיתוק פתאומי (צד אחד)", "בלבול, בעיות בדיבור/הבנה", "סטיית מבט, בעיה בשיווי משקל"],
+                distinguishing: ["המורגי: כאב ראש פתאומי חמור, ירידה מהירה בהכרה", "TIA (חולף): תסמינים חולפים תוך 24 שעות"],
+                treatment: ["תמיכה ב-ABC", "רישום זמן הופעת הסימנים", "בדיקת סוכר", "פינוי דחוף ומהיר (חבירה לאט'ן)"]
+            },
+            { 
+                topic: "פרכוסים",
+                symptoms: ["טוני קלוני (התכווצויות וחוסר שליטה)", "אי-שליטה על סוגרים", "ריור, סימני נשיכה על הלשון", "סטיית מבט, דופק ונשימה מהירים"],
+                distinguishing: ["-"],
+                treatment: ["בטיחות: הרחקת חפצים והגנת ראש", "במהלך: השכבת המטופל על הצד", "תמיכה ב-ABC ומתן חמצן", "בדיקת סוכר", "ניקוי הפרשות לאחר הפרכוס ושיקול AW, הזעקת אט'ן/פינוי דחוף"]
+            },
+            { 
+                topic: "היפוגליקמיה והיפרגליקמיה",
+                symptoms: ["היפו: דרדור הכרה מהיר, חיוורון והזעה, עור קר ולח", "היפר: ריח אציטון מהפה, סוכר גבוה"],
+                distinguishing: ["היפו: עור קר ולח, דרדור מהיר", "היפר: ריח אציטון, ירידה בלחץ דם"],
+                treatment: ["היפו: מתן סוכר (שתייה ממותקת), ניטור מדדים ופינוי", "היפר: מתן נוזלים ופינוי דחוף"]
+            },
+            { 
+                topic: "אסטמה",
+                symptoms: ["צפצופים", "התארכות הנשיפה", "סימני מצוקה נשימתית", "שינויים במצב הכרה"],
+                distinguishing: ["התקפית", "הקושי הוא בעיקר בהוצאת האוויר"],
+                treatment: ["תמיכה ב-ABC", "הרגעת המטופל", "מתן משאף (אם יש)", "פינוי דחוף"]
+            },
+            { 
+                topic: "COPD (מחלת ריאה כרונית)",
+                symptoms: ["קוצר נשימה תמידי", "מודע למחלתו", "ברונכיטיס: לחה מרובה", "אמפיזמה: המטופל לרוב רזה"],
+                distinguishing: ["כרונית (לא התקפית)", "נגרם לרוב מעישון כבד בעבר"],
+                treatment: ["תמיכה ב-ABC וטיפול בהחמרה", "פינוי"]
+            },
+            { 
+                topic: "אנפילקסיס",
+                symptoms: ["עורית: פריחה, אדמומיות, נפיחות", "נשימה/לב: קשיי נשימה, צניחת לחץ דם"],
+                distinguishing: ["מולטי-מערכתיות (פגיעה ביותר ממערכת אחת)"],
+                treatment: ["תמיכה ב-ABC", "פינוי דחוף", "העקרון: מתן אדרנלין ותמיכה נשימתית"]
+            },
+            { 
+                topic: "אוטם שריר הלב (MI)",
+                symptoms: ["כאבים לוחצים בחזה", "חיוורון והזעה", "בחילות והקאות"],
+                distinguishing: ["אוטם שקט: ללא כאבים, נפוץ בסוכרתיים/קשישים"],
+                treatment: ["תמיכה ב-ABC", "פינוי דחוף"]
+            },
+            { 
+                topic: "אי ספיקת לב שמאל",
+                symptoms: ["קוצר נשימה עם חרחורים", "לחץ דם גבוה", "עבר של אירוע לבבי"],
+                distinguishing: ["בצקת ריאות (מקור לבבי)", "נוזלים דולפים לרקמות הריאה"],
+                treatment: ["תמיכה נשימתית ופינוי דחוף"]
+            },
+            { 
+                topic: "עילפון (Syncope)",
+                symptoms: ["לחץ דם נמוך", "חיוורון והזעה", "דופק ונשימה מהירים", "'שחור בעיניים'"],
+                distinguishing: ["התאוששות ספונטנית (המטופל חוזר להכרה לבד)"],
+                treatment: ["השכבת המטופל והרמת רגליו ב-30 מעלות", "תמיכה ב-ABC, מתן חמצן", "בדיקת סוכר", "בחשד לטראומה: טיפול PHTLS"]
+            },
+            { 
+                topic: "חזה מרפרף (Flail Chest)",
+                symptoms: ["שבירת 2+ צלעות ב-2+ מקומות", "ירידה משמעותית בחמצון"],
+                distinguishing: ["נשימה פרדוקסלית (החלק הפגוע נע הפוך לנשימה)"],
+                treatment: ["תמיכה נשימתית דחופה", "סכמת PHTLS"]
+            },
+            { 
+                topic: "חזה אוויר בלחץ (Tension P.)",
+                symptoms: ["סימני חזה אוויר", "גודש בוורידי הצוואר"],
+                distinguishing: ["אי-יציבות המודינמית", "ירידה בדופק"],
+                treatment: ["סכמת PHTLS", "פינוי דחוף"]
+            },
+            { 
+                topic: "מכת חום",
+                symptoms: ["טמפרטורה מעל 40°C", "שינוי במצב הכרה", "דופק מהיר, נשימה שטחית ומהירה"],
+                distinguishing: ["טמפ' מעל 40°C + שינוי הכרה"],
+                treatment: ["הרחקה למקום מוצל/קריר", "הפשטה מלאה", "הנחת שקיות קירור", "תמיכה ב-ABC וחמצן", "מתן נוזלים"]
+            },
+            { 
+                topic: "היפותרמיה",
+                symptoms: ["טמפרטורת גוף מתחת ל-35°C", "צמרמורת", "דופק ונשימה משתנים", "ירידה בהכרה"],
+                distinguishing: ["טמפרטורה מתחת ל-35°C"],
+                treatment: ["הורדת בגדים רטובים", "חימום המטופל (חימום באמבולנס)", "תמיכה ב-ABC", "מתן נוזלים מחוממים"]
+            }
+        ];
+
+        // Function to create the HTML for the list (ul)
+        function createListHTML(items, isTreatment = false) {
+            let listClass = isTreatment ? 'detail-list treatment-list' : 'detail-list';
+            let html = `<ul class="${listClass}">`;
+            items.forEach(item => {
+                html += `<li>${item}</li>`;
+            });
+            html += `</ul>`;
+            return html;
+        }
+
+        // Function to render all cards
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            
+            studyPlan.forEach(item => {
+                // Front Side Content (Question/Topic)
+                const frontContent = item.topic;
+
+                // Back Side Content (Answer/Details)
+                let backContent = `<div class="back-title">${item.topic}</div>`;
+                
+                // 1. Symptoms
+                backContent += `<div class="detail-header">תסמינים מרכזיים</div>`;
+                backContent += createListHTML(item.symptoms);
+
+                // 2. Distinguishing
+                backContent += `<div class="detail-header">תסמינים מבדילים</div>`;
+                backContent += createListHTML(item.distinguishing);
+                
+                // 3. Treatment
+                backContent += `<div class="detail-header treatment-header">טיפול מלא</div>`;
+                backContent += createListHTML(item.treatment, true);
+
+
+                // Build the Card HTML Structure
+                const cardHTML = `
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front">
+                                ${frontContent}
+                                <br><br>
+                                (לחץ להיפוך)
+                            </div>
+                            <div class="flip-card-back">
+                                ${backContent}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        // Render all cards when the page loads
+        document.addEventListener('DOMContentLoaded', renderCards);
+    </script>
+</body>
+</html>
